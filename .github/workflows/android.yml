@@ -47,21 +47,30 @@ jobs:
       - name: Compilar
         run: |
           chmod +x gradlew
-          ./gradlew --no-daemon --stacktrace assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk UPsound.apk
+          ./gradlew --no-daemon --stacktrace assemblePadraoRelease assembleCompletoRelease
+          cp app/build/outputs/apk/padrao/release/app-padrao-release.apk UPsound.apk
+          cp app/build/outputs/apk/completo/release/app-completo-release.apk UPsound-completo.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: UPsound-android
-          path: android/UPsound.apk
+          path: |
+            android/UPsound.apk
+            android/UPsound-completo.apk
           if-no-files-found: error
 
       - name: Publicar na página de Releases
         if: startsWith(github.ref, 'refs/tags/android-v')
         uses: softprops/action-gh-release@v2
         with:
-          files: android/UPsound.apk
+          files: |
+            android/UPsound.apk
+            android/UPsound-completo.apk
           name: UPsound para Android ${{ github.ref_name }}
           body: |
             Baixe o **UPsound.apk** no celular e toque para instalar.
             Na primeira vez o Android pede para permitir a instalação de apps desta fonte.
+
+            **UPsound-completo.apk** traz também os botões de volume além do máximo em qualquer app.
+            Ele usa Acessibilidade, e o Play Protect bloqueia esse tipo de app fora da loja em
+            alguns países (Brasil incluído). Na dúvida, use o UPsound.apk.

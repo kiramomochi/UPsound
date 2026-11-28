@@ -9,6 +9,19 @@ Baixe o **`UPsound.apk`** no celular (página de [Releases](../../../releases), 
 Android > Artifacts*) e toque nele. Na primeira vez o Android pede para permitir a instalação de
 apps dessa fonte. Funciona do Android 8.0 ao 15+.
 
+Há duas edições:
+
+- **`UPsound.apk`** (padrão): tudo, menos os botões de volume além do máximo fora do app. É a que
+  deve ser compartilhada.
+- **`UPsound-completo.apk`**: inclui os botões de volume além do máximo em qualquer app, que usam um
+  serviço de Acessibilidade. No Brasil e em outros países, a proteção contra fraudes do Play Protect
+  bloqueia apps com Acessibilidade instalados pelo navegador, WhatsApp ou gerenciador de arquivos.
+
+Se o Android disser que o desenvolvedor não é verificado (regra do Google em vigor no Brasil desde
+30/09/2026), libere a instalação em *Configurações > Opções do desenvolvedor* (opção para apps de
+desenvolvedores não verificados; a primeira liberação tem uma espera de 24 horas) ou instale pelo
+computador com `adb install UPsound.apk`.
+
 Ao abrir:
 
 1. Coloque o volume do celular no máximo.
@@ -21,7 +34,7 @@ Ao abrir:
 | --- | --- |
 | Ícone perto do relógio | Notificação fixa com o nível e os botões −10%, +10% e Desligar |
 | Clique no ícone liga/abre | Bloco nas **Configurações rápidas**: toque liga e desliga, toque longo abre o app |
-| Ctrl + Alt + PgUp / PgDn | **Botões de volume além do máximo**: com música tocando e o volume no máximo, o botão de aumentar sobe o reforço em qualquer app (opcional, pela Acessibilidade) |
+| Ctrl + Alt + PgUp / PgDn | **Botões de volume além do máximo**: com o app aberto, sempre; em qualquer app, só na edição completa (Acessibilidade) |
 | Menu do ícone com predefinições | **Atalhos do ícone** (toque e segure o UPsound): 200%, 300%, Desligar |
 | — | **Widget** na tela inicial: nível, menos, mais e liga/desliga |
 | Iniciar com o Windows | Iniciar com o celular |
@@ -73,10 +86,10 @@ Projeto Android em Java, sem bibliotecas externas (o APK tem menos de 100 KB).
 
 ```sh
 cd android
-./gradlew assembleRelease
+./gradlew assemblePadraoRelease assembleCompletoRelease
 ```
 
-Gera `app/build/outputs/apk/release/app-release.apk`. Precisa do JDK 17 e do Android SDK
+Gera `app/build/outputs/apk/padrao/release/app-padrao-release.apk` e o equivalente `completo`. Precisa do JDK 17 e do Android SDK
 (o Android Studio já traz os dois). O GitHub Actions (`.github/workflows/android.yml`) compila a cada
 push e publica em Releases quando recebe uma tag `android-v*`:
 

@@ -384,6 +384,9 @@ public final class MainActivity extends Activity
         swEnabled.setChecked(on);
         enabledSub.setText(on ? R.string.row_enabled_on : R.string.row_enabled_off);
 
+        boolean keysAvailable = VolumeKeyService.isAvailable(this);
+        findViewById(R.id.row_keys).setVisibility(keysAvailable ? View.VISIBLE : View.GONE);
+        findViewById(R.id.sep_keys).setVisibility(keysAvailable ? View.VISIBLE : View.GONE);
         boolean keysPref = Boost.volumeKeys(this), keysOn = VolumeKeyService.isOn(this);
         swKeys.setChecked(keysPref && keysOn);
         if (keysPref && !keysOn) {

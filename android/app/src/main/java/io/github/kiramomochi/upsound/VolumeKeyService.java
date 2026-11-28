@@ -124,6 +124,16 @@ public final class VolumeKeyService extends AccessibilityService {
         super.onDestroy();
     }
 
+    /** A edição instalada traz este serviço? (Só a edição completa.) */
+    public static boolean isAvailable(Context c) {
+        try {
+            c.getPackageManager().getServiceInfo(new android.content.ComponentName(c, VolumeKeyService.class), 0);
+            return true;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
     /** O usuário ligou o serviço nas configurações de acessibilidade? */
     public static boolean isOn(Context c) {
         String list = android.provider.Settings.Secure.getString(c.getContentResolver(),
