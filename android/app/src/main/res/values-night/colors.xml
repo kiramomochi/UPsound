@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Mesma paleta do UPsound para Windows (tema escuro). -->
+<resources>
+    <color name="window">#1C1C1E</color>
+    <color name="card">#2C2C2E</color>
+    <color name="text">#F5F5F7</color>
+    <color name="secondary">#98989F</color>
+    <color name="track">#323235</color>
+    <color name="base">#F5F5F7</color>
+    <color name="base_glyph">#1C1C1E</color>
+    <color name="separator">#3A3A3C</color>
+    <color name="accent">#0A84FF</color>
+    <color name="boost_low">#FF9F0A</color>
+    <color name="boost_high">#FF453A</color>
+    <color name="warn">#FF9F0A</color>
+    <color name="ok">#32D74B</color>
+    <color name="idle">#8E8E93</color>
+    <color name="seg_track">#2C2C2E</color>
+    <color name="seg_thumb">#5A5A5E</color>
+    <color name="toggle_off">#3A3A3D</color>
+    <color name="pressed">#1FFFFFFF</color>
+</resources>

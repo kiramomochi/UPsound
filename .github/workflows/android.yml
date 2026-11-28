@@ -1,0 +1,67 @@
+# Compila o UPsound para Android e entrega o APK.
+#  - Todo push que mexe em android/: o APK fica em "Artifacts" na página da execução.
+#  - Tag android-v* (por exemplo android-v1.0): também publica o APK na página de Releases.
+# Assinatura fixa (para atualizar sem desinstalar): crie os segredos UPSOUND_KEYSTORE_BASE64,
+# UPSOUND_KEYSTORE_PASSWORD, UPSOUND_KEY_ALIAS e UPSOUND_KEY_PASSWORD. Sem eles, sai com a chave de depuração.
+name: Android
+
+on:
+  push:
+    branches: ['**']
+    tags: ['android-v*']
+    paths: ['android/**', '.github/workflows/android.yml']
+  pull_request:
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+    env:
+      HAS_KEY: ${{ secrets.UPSOUND_KEYSTORE_BASE64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Chave de assinatura
+        if: env.HAS_KEY == 'true'
+        run: |
+          echo "${{ secrets.UPSOUND_KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/upsound.jks"
+          echo "UPSOUND_KEYSTORE=$RUNNER_TEMP/upsound.jks" >> "$GITHUB_ENV"
+          echo "UPSOUND_KEYSTORE_PASSWORD=${{ secrets.UPSOUND_KEYSTORE_PASSWORD }}" >> "$GITHUB_ENV"
+          echo "UPSOUND_KEY_ALIAS=${{ secrets.UPSOUND_KEY_ALIAS }}" >> "$GITHUB_ENV"
+          echo "UPSOUND_KEY_PASSWORD=${{ secrets.UPSOUND_KEY_PASSWORD }}" >> "$GITHUB_ENV"
+
+      - name: Compilar
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon --stacktrace assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk UPsound.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: UPsound-android
+          path: android/UPsound.apk
+          if-no-files-found: error
+
+      - name: Publicar na página de Releases
+        if: startsWith(github.ref, 'refs/tags/android-v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: android/UPsound.apk
+          name: UPsound para Android ${{ github.ref_name }}
+          body: |
+            Baixe o **UPsound.apk** no celular e toque para instalar.
+            Na primeira vez o Android pede para permitir a instalação de apps desta fonte.

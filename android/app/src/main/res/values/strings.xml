@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">UPsound</string>
+
+    <string name="capsule_desc">Nível de reforço</string>
+    <string name="original">Volume original do celular</string>
+    <string name="boost_off">Reforço desligado</string>
+    <string name="db_above">%1$s acima do máximo</string>
+    <string name="warn_distort" formatted="false">Acima de 300% o som pode distorcer em músicas já altas.</string>
+    <string name="warn_headphones">Fone conectado: volume alto por muito tempo pode prejudicar a audição.</string>
+
+    <string name="sysvol_title">Volume do celular</string>
+    <string name="sysvol_hint_low">Suba o volume do celular antes do reforço.</string>
+    <string name="sysvol_hint_max">No máximo. Toque para ajustar.</string>
+    <string name="sysvol_hint">Toque para ajustar.</string>
+
+    <string name="presets">Predefinições</string>
+    <string name="preset_desc">Reforço em %1$d por cento</string>
+
+    <string name="section_boost">Reforço</string>
+    <string name="row_enabled">Reforço ativo</string>
+    <string name="row_enabled_on">Continua com o app fechado. Desligar volta o som a 100%.</string>
+    <string name="row_enabled_off">O som está no volume normal do celular.</string>
+
+    <string name="section_mode">Alcance</string>
+    <string name="mode_global">Todo o som</string>
+    <string name="mode_per_app">Só players</string>
+    <string name="mode_global_help">Reforça tudo o que o celular toca: músicas, vídeos, jogos e navegador. Se o volume não mudar no seu aparelho, escolha "Só players".</string>
+    <string name="mode_per_app_help">Reforça apps que se anunciam ao Android, como Spotify, YouTube Music, Poweramp e VLC. Depois de mudar, dê pause e play de novo na música.</string>
+
+    <string name="section_phone">No celular</string>
+    <string name="row_keys">Botões de volume além do máximo</string>
+    <string name="row_keys_on">Com música tocando e o volume no máximo, o botão de aumentar sobe o reforço, em qualquer app.</string>
+    <string name="row_keys_needs">Falta ativar o UPsound em Acessibilidade. Toque para abrir.</string>
+    <string name="row_keys_off">Use os botões do celular para passar do máximo.</string>
+    <string name="row_autostart">Iniciar com o celular</string>
+    <string name="row_autostart_sub">Liga o reforço de novo depois de reiniciar.</string>
+    <string name="row_notif">Permitir notificação</string>
+    <string name="row_notif_sub">Mostra o nível e os botões no painel de notificações.</string>
+
+    <string name="section_shortcuts">Atalhos</string>
+    <string name="row_tile">Adicionar às Configurações rápidas</string>
+    <string name="row_tile_sub">Liga e desliga com um toque, de qualquer tela.</string>
+    <string name="row_tile_manual">Abra as Configurações rápidas, toque em editar e arraste o UPsound.</string>
+    <string name="row_widget">Adicionar widget à tela inicial</string>
+    <string name="row_widget_sub">Nível, menos, mais e liga/desliga na tela inicial.</string>
+    <string name="widget_unsupported">Sua tela inicial não deixa adicionar daqui. Toque e segure a tela inicial e escolha Widgets.</string>
+
+    <string name="intro_title">Como usar</string>
+    <string name="intro_body" formatted="false">Coloque o volume do celular no máximo e arraste a cápsula para cima: o UPsound amplifica o som de 100% até 500%. Ele fica ativo em segundo plano, com um aviso no painel de notificações.</string>
+    <string name="intro_ok">Entendi</string>
+
+    <string name="footer" formatted="false">O UPsound usa o efeito de ganho do próprio Android (LoudnessEnhancer), com compressor que segura os picos. 100% = volume original · 200% = +6 dB · 300% = +9,5 dB · 500% = +14 dB.</string>
+
+    <string name="status_off">Desligado · som original</string>
+    <string name="status_starting">Ligando…</string>
+    <string name="status_global">todo o som</string>
+    <string name="status_original">Ativo · volume original</string>
+    <string name="status_waiting">Esperando um player de música começar</string>
+    <string name="status_no_control">Outro app de áudio assumiu o controle</string>
+    <string name="status_failed">Este celular não aceita o modo Todo o som: escolha Só players</string>
+    <string name="status_blocked">O Android não deixou ligar agora. Abra o UPsound.</string>
+    <plurals name="status_apps">
+        <item quantity="one">%d app reforçado</item>
+        <item quantity="other">%d apps reforçados</item>
+    </plurals>
+
+    <string name="channel_name">Reforço ativo</string>
+    <string name="channel_desc">Mostra o nível do reforço enquanto ele está ligado.</string>
+    <string name="notif_title">Reforço em %1$s</string>
+    <string name="action_up" formatted="false">+10%</string>
+    <string name="action_down" formatted="false">−10%</string>
+    <string name="action_off">Desligar</string>
+    <string name="action_on">Ligar</string>
+
+    <string name="tile_off">Desligado</string>
+    <string name="widget_off">Desligado</string>
+    <string name="widget_desc">Ajuste o reforço sem abrir o app.</string>
+
+    <string name="keys_service_desc">Permite que os botões de volume passem do máximo: com música tocando e o volume do celular no máximo, aumentar sobe o reforço do UPsound e diminuir desce o reforço primeiro. O UPsound só observa os botões de volume. Ele não lê nem guarda nada do que aparece na tela.</string>
+    <string name="keys_service_summary">Botões de volume além do máximo</string>
+
+    <string name="shortcut_200" formatted="false">Reforço 200%</string>
+    <string name="shortcut_300" formatted="false">Reforço 300%</string>
+    <string name="shortcut_off">Desligar reforço</string>
+    <string name="shortcut_off_long">Desligar o reforço</string>
+
+    <string name="fgs_reason">Mantém o efeito de áudio que amplifica o som do celular enquanto o usuário deixa o reforço ligado.</string>
+</resources>

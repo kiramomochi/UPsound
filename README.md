@@ -5,6 +5,10 @@ e roda em segundo plano gastando quase nada.
 
 ![ícone](assets/UPsound.png)
 
+> **Agora também no Android:** veja [`android/`](android/README.md). Mesma cápsula e mesmas
+> predefinições, com notificação, bloco nas Configurações rápidas, widget e botões de volume além do
+> máximo. Baixe o `UPsound.apk` em [Releases](../../releases).
+
 ## Instalar
 
 Baixe o **`UPsound-Setup.exe`** (12 MB) na página de [Releases](../../releases/latest) e rode.

@@ -1,0 +1,50 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Assinatura: use as variáveis UPSOUND_KEYSTORE (caminho), UPSOUND_KEYSTORE_PASSWORD,
+// UPSOUND_KEY_ALIAS e UPSOUND_KEY_PASSWORD. Sem elas, o APK de release sai com a chave de depuração.
+def ks = System.getenv('UPSOUND_KEYSTORE')
+
+android {
+    namespace 'io.github.kiramomochi.upsound'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'io.github.kiramomochi.upsound'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+    }
+
+    signingConfigs {
+        release {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('UPSOUND_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('UPSOUND_KEY_ALIAS')
+                keyPassword System.getenv('UPSOUND_KEY_PASSWORD')
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig ks ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}

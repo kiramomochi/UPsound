@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:clipToPadding="false"
+    android:scrollbarStyle="outsideOverlay">
+
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="28dp">
+
+        <!-- Título e estado -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/app_name"
+            android:textColor="@color/text"
+            android:textSize="30sp"
+            android:fontFamily="sans-serif-medium"
+            android:accessibilityHeading="true" />
+
+        <LinearLayout
+            android:id="@+id/status_row"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <View
+                android:id="@+id/status_dot"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/dot" />
+            <TextView
+                android:id="@+id/status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/secondary"
+                android:textSize="14sp"
+                android:accessibilityLiveRegion="polite" />
+        </LinearLayout>
+
+        <!-- Primeira abertura -->
+        <LinearLayout
+            android:id="@+id/intro"
+            style="@style/Card"
+            android:layout_marginTop="16dp"
+            android:padding="16dp"
+            android:visibility="gone">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/intro_title"
+                android:textColor="@color/text"
+                android:textSize="16sp"
+                android:fontFamily="sans-serif-medium" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/intro_body"
+                android:textColor="@color/secondary"
+                android:textSize="14sp"
+                android:lineSpacingExtra="2dp" />
+            <TextView
+                android:id="@+id/intro_ok"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginTop="8dp"
+                android:minHeight="44dp"
+                android:gravity="center"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:background="@drawable/row_bg"
+                android:text="@string/intro_ok"
+                android:textColor="@color/accent"
+                android:textSize="15sp"
+                android:fontFamily="sans-serif-medium" />
+        </LinearLayout>
+
+        <!-- Cápsula e leitura -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:orientation="horizontal">
+
+            <io.github.kiramomochi.upsound.ui.CapsuleView
+                android:id="@+id/capsule"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginStart="20dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/number"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="-6dp"
+                    android:textColor="@color/text"
+                    android:textSize="60sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:fontFeatureSettings="tnum"
+                    android:includeFontPadding="false"
+                    android:importantForAccessibility="no" />
+
+                <TextView
+                    android:id="@+id/db"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textColor="@color/secondary"
+                    android:textSize="15sp"
+                    android:importantForAccessibility="no" />
+
+                <LinearLayout
+                    android:id="@+id/warn"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/warn_bg"
+                    android:orientation="horizontal"
+                    android:padding="10dp"
+                    android:visibility="invisible">
+                    <ImageView
+                        android:id="@+id/warn_icon"
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_marginTop="1dp"
+                        android:src="@drawable/ic_headphones"
+                        android:importantForAccessibility="no" />
+                    <TextView
+                        android:id="@+id/warn_text"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:textColor="@color/warn"
+                        android:textSize="13sp"
+                        android:accessibilityLiveRegion="polite" />
+                </LinearLayout>
+
+                <Space
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:minHeight="12dp" />
+
+                <!-- Volume do próprio celular: o reforço multiplica esse valor -->
+                <LinearLayout
+                    android:id="@+id/sysvol"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/pill_bg"
+                    android:orientation="vertical"
+                    android:paddingStart="14dp"
+                    android:paddingEnd="14dp"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="12dp">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:layout_marginEnd="6dp"
+                            android:src="@drawable/ic_volume"
+                            android:importantForAccessibility="no" />
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="@string/sysvol_title"
+                            android:textColor="@color/secondary"
+                            android:textSize="13sp" />
+                        <TextView
+                            android:id="@+id/sysvol_value"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/text"
+                            android:textSize="15sp"
+                            android:fontFamily="sans-serif-medium"
+                            android:fontFeatureSettings="tnum" />
+                    </LinearLayout>
+                    <ProgressBar
+                        android:id="@+id/sysvol_bar"
+                        style="@android:style/Widget.Material.ProgressBar.Horizontal"
+                        android:layout_width="match_parent"
+                        android:layout_height="4dp"
+                        android:layout_marginTop="8dp"
+                        android:progressTint="@color/text"
+                        android:progressBackgroundTint="@color/track"
+                        android:importantForAccessibility="no" />
+                    <TextView
+                        android:id="@+id/sysvol_hint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:textColor="@color/secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView style="@style/Section" android:text="@string/presets" />
+        <io.github.kiramomochi.upsound.ui.SegmentedView
+            android:id="@+id/presets"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <!-- Reforço -->
+        <TextView style="@style/Section" android:text="@string/section_boost" />
+        <LinearLayout style="@style/Card">
+            <LinearLayout android:id="@+id/row_enabled" style="@style/Row">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView style="@style/RowTitle" android:text="@string/row_enabled" />
+                    <TextView android:id="@+id/row_enabled_sub" style="@style/RowSub" />
+                </LinearLayout>
+                <Switch android:id="@+id/sw_enabled" style="@style/Toggle" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView style="@style/Section" android:text="@string/section_mode" />
+        <io.github.kiramomochi.upsound.ui.SegmentedView
+            android:id="@+id/mode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+        <TextView
+            android:id="@+id/mode_help"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:textColor="@color/secondary"
+            android:textSize="13sp"
+            android:lineSpacingExtra="2dp" />
+
+        <!-- Integração com o celular -->
+        <TextView style="@style/Section" android:text="@string/section_phone" />
+        <LinearLayout style="@style/Card">
+            <LinearLayout android:id="@+id/row_keys" style="@style/Row">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView style="@style/RowTitle" android:text="@string/row_keys" />
+                    <TextView android:id="@+id/row_keys_sub" style="@style/RowSub" />
+                </LinearLayout>
+                <Switch android:id="@+id/sw_keys" style="@style/Toggle" />
+            </LinearLayout>
+            <View style="@style/Sep" />
+            <LinearLayout android:id="@+id/row_autostart" style="@style/Row">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView style="@style/RowTitle" android:text="@string/row_autostart" />
+                    <TextView style="@style/RowSub" android:text="@string/row_autostart_sub" />
+                </LinearLayout>
+                <Switch android:id="@+id/sw_autostart" style="@style/Toggle" />
+            </LinearLayout>
+            <View android:id="@+id/sep_notif" style="@style/Sep" />
+            <LinearLayout android:id="@+id/row_notif" style="@style/Row">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView style="@style/RowTitle" android:text="@string/row_notif" />
+                    <TextView style="@style/RowSub" android:text="@string/row_notif_sub" />
+                </LinearLayout>
+                <ImageView style="@style/Chevron" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView style="@style/Section" android:text="@string/section_shortcuts" />
+        <LinearLayout style="@style/Card">
+            <LinearLayout android:id="@+id/row_tile" style="@style/Row">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView style="@style/RowTitle" android:text="@string/row_tile" />
+                    <TextView android:id="@+id/row_tile_sub" style="@style/RowSub" android:text="@string/row_tile_sub" />
+                </LinearLayout>
+                <ImageView style="@style/Chevron" />
+            </LinearLayout>
+            <View android:id="@+id/sep_widget" style="@style/Sep" />
+            <LinearLayout android:id="@+id/row_widget" style="@style/Row">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView style="@style/RowTitle" android:text="@string/row_widget" />
+                    <TextView style="@style/RowSub" android:text="@string/row_widget_sub" />
+                </LinearLayout>
+                <ImageView style="@style/Chevron" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/footer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:paddingStart="4dp"
+            android:paddingEnd="4dp"
+            android:text="@string/footer"
+            android:textColor="@color/secondary"
+            android:textSize="12sp"
+            android:lineSpacingExtra="2dp" />
+    </LinearLayout>
+</ScrollView>

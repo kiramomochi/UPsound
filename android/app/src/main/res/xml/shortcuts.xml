@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="boost200" android:enabled="true" android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_200">
+        <intent android:action="io.github.kiramomochi.upsound.SET"
+            android:targetPackage="io.github.kiramomochi.upsound"
+            android:targetClass="io.github.kiramomochi.upsound.MainActivity"
+            android:data="upsound://level/200" />
+    </shortcut>
+    <shortcut android:shortcutId="boost300" android:enabled="true" android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_300">
+        <intent android:action="io.github.kiramomochi.upsound.SET"
+            android:targetPackage="io.github.kiramomochi.upsound"
+            android:targetClass="io.github.kiramomochi.upsound.MainActivity"
+            android:data="upsound://level/300" />
+    </shortcut>
+    <shortcut android:shortcutId="off" android:enabled="true" android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_off" android:shortcutLongLabel="@string/shortcut_off_long">
+        <intent android:action="io.github.kiramomochi.upsound.SET"
+            android:targetPackage="io.github.kiramomochi.upsound"
+            android:targetClass="io.github.kiramomochi.upsound.MainActivity"
+            android:data="upsound://off" />
+    </shortcut>
+</shortcuts>
