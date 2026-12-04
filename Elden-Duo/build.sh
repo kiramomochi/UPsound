@@ -21,11 +21,11 @@ $MW -std=c++17 -O2 -static tools/fakegame.cpp -o "$B/eldenring.exe"   # so para 
 x86_64-w64-mingw32-strip "$B/erlocal.dll" "$B/erlocal-nettool.exe"
 
 echo "== pacote"
-P="$B/SeamlessLocal-$VER-teste"
+P="$B/Elden-Duo-$VER-teste"
 mkdir -p "$P/ME2-copiar/SeamlessLocal" "$P/ferramentas"
 cp "$B/erlocal.dll" package/SeamlessLocal/erlocal.ini package/SeamlessLocal/signatures.ini "$P/ME2-copiar/SeamlessLocal/"
 cp package/config_eldenring.toml "$P/ME2-copiar/"
 cp "$B/erlocal-nettool.exe" "$P/ferramentas/"
 cp package/LEIA-ME.txt "$P/"
-(cd "$B" && zip -qr "../release/SeamlessLocal-$VER-teste.zip" "SeamlessLocal-$VER-teste")
-sha256sum "release/SeamlessLocal-$VER-teste.zip"
+(cd "$B" && zip -qr "../release/Elden-Duo-$VER-teste.zip" "Elden-Duo-$VER-teste")
+sha256sum "release/Elden-Duo-$VER-teste.zip"

@@ -1,4 +1,4 @@
-# Mod Engine 2 - config_eldenring.toml para o Seamless Local.
+# Mod Engine 2 - config_eldenring.toml para o Elden-Duo.
 # Substitua o arquivo de mesmo nome dentro da pasta ME2.
 [modengine]
 debug = false

@@ -1,7 +1,9 @@
-# Seamless Local (ersc-local)
+# Elden-Duo - notas de desenvolvimento
+
+Nomes internos: a DLL e `erlocal.dll`, a pasta dentro do Mod Engine 2 e `SeamlessLocal`, o prefixo dos logs e `erlocal`.
 
 Base de um co-op local (mesmo PC com Nucleus Co-op, ou LAN/VPN) para Elden Ring, inspirada nas regras do mod Seamless Co-op
-(ver `../PLANO_SEAMLESS_LOCAL.md`). **Estado: fases 1 e 2 do plano.** Os outros jogadores ainda
+(ver `docs/PLANO_SEAMLESS_LOCAL.md`). **Estado: fases 1 e 2 do plano.** Os outros jogadores ainda
 **não aparecem no mundo** (fase 3, exige engenharia reversa do `eldenring.exe`).
 
 ## O que existe
@@ -24,7 +26,7 @@ thread própria. Recusa-se a carregar se detectar Easy Anti-Cheat.
 
 ```
 sudo apt install g++ g++-mingw-w64-x86-64-posix zip
-./build.sh          # roda os testes, compila a DLL e gera release/SeamlessLocal-0.2.0-teste.zip
+./build.sh          # roda os testes, compila a DLL e gera release/Elden-Duo-0.2.0-teste.zip
 ```
 `./build/nettool selftest` roda só os testes. No Windows, `erlocal-nettool.exe auto` (duas janelas, mesmo PC)
 ou `host|join` (dois PCs) testa a rede sem abrir o jogo.

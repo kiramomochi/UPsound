@@ -1,4 +1,4 @@
-SEAMLESS LOCAL 0.2.0 - PACOTE DE TESTE (mesmo PC / Nucleus Co-op)
+ELDEN-DUO 0.2.0 - PACOTE DE TESTE (mesmo PC / Nucleus Co-op)
 =================================================================
 
 O QUE E ESTA VERSAO (leia, e importante)
@@ -60,7 +60,7 @@ TESTE B - DENTRO DO JOGO (rede + deteccao de versao), com o Nucleus Co-op
    nao carregar (nao aparecer erlocal-<numero>.log na pasta SeamlessLocal), me diga o que o
    handler faz (o arquivo .js dele) que eu adapto.
 5. Em cada instancia surge um arquivo ME2\SeamlessLocal\erlocal-<PID>.log. Esperado:
-     "Seamless Local 0.2.0 carregado"
+     "Elden-Duo 0.2.0 carregado"
      "jogo: 1.xx.x.x/XXXXXXXX"            <- a versao do seu eldenring.exe
      "[assinaturas] nenhuma assinatura..." (normal nesta versao)
      "modo de rede: auto"
@@ -83,4 +83,4 @@ PROXIMOS PASSOS (para as telas aparecerem uma na outra)
 -------------------------------------------------------
 Descobrir, com o jogo aberto, as assinaturas do jogador local e das entidades de outros
 jogadores (signatures.ini) e implementar a "ponte" que le a posicao/animacao local e desenha
-os remotos. Veja README.md no repositorio.
+os remotos. Veja README.md e DESENVOLVIMENTO.md no repositorio.

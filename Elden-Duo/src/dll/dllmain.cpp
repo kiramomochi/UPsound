@@ -1,4 +1,4 @@
-// erlocal.dll - Seamless Local (base de rede + descoberta de versao).
+// erlocal.dll - Elden-Duo (base de rede + descoberta de versao).
 // Carregada pelo Mod Engine 2 (external_dlls). NAO instala nenhum hook no jogo: so le a memoria
 // do modulo (somente leitura) para procurar assinaturas, e roda a sessao de rede em outra thread.
 #ifndef WIN32_LEAN_AND_MEAN
@@ -163,9 +163,9 @@ static DWORD WINAPI mainThread(LPVOID) {
 
     Ini ini; bool haveIni = ini.loadFile(g_dir + "erlocal.ini");
     g_console = ini.getBool("DEBUG", "console", false);
-    if (g_console && AllocConsole()) { freopen("CONOUT$", "w", stdout); SetConsoleTitleA("Seamless Local"); }
+    if (g_console && AllocConsole()) { freopen("CONOUT$", "w", stdout); SetConsoleTitleA("Elden-Duo"); }
 
-    modLog(std::string("Seamless Local ") + kModVersion + " carregado");
+    modLog(std::string("Elden-Duo ") + kModVersion + " carregado");
     modLog(haveIni ? "config: " + g_dir + "erlocal.ini" : "AVISO: erlocal.ini nao encontrado em " + g_dir + " - usando padroes (senha vazia!)");
 
     std::string proc = lowerStr(exePath());
