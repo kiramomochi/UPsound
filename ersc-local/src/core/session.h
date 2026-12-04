@@ -17,7 +17,7 @@ struct SessionConfig {
     std::string password;
     std::string playerName = "Tarnished";
     std::string gameVersion;            // todos precisam ter a mesma string
-    std::string modVersion = "0.1.0";   // idem
+    std::string modVersion = "0.2.0";   // idem
     uint16_t port = kDefaultPort;       // host escuta aqui; cliente sonda aqui
     int maxPlayers = kMaxPlayers;
     Rules rules;                        // so vale no host
@@ -25,7 +25,7 @@ struct SessionConfig {
 
 struct Timing {                         // configuravel para os testes rodarem rapido
     int pingMs = 1000, timeoutMs = 5000, resendMs = 250, rosterMs = 2000;
-    int stateMs = 50, nonceMs = 30000, probeMs = 500, joinTimeoutMs = 10000;
+    int stateMs = 50, nonceMs = 30000, probeMs = 500, joinTimeoutMs = 10000, autoRetryMs = 2000;
 };
 
 enum class SState { Idle, Hosting, Probing, Joining, Connected, Rejected, Lost };
@@ -46,6 +46,11 @@ public:
     bool startHost(std::string* err = nullptr);
     // target: "" = descobrir host por broadcast na LAN; "ip" ou "ip:porta" = direto (VPN/Radmin/Hamachi).
     bool startJoin(const std::string& target, std::string* err = nullptr);
+    // Mesmo PC (ex.: Nucleus Co-op abrindo 2+ instancias com a MESMA configuracao): tenta ser host;
+    // se a porta ja esta ocupada por outra instancia, entra nela via 127.0.0.1. Se a sessao cair
+    // (ex.: o host fechou), tenta de novo sozinha e uma das instancias vira o novo host.
+    // Recusa por senha/versao NAO tenta de novo (e erro de configuracao).
+    bool startAuto(std::string* err = nullptr);
     void leave();   // sai avisando os outros
     void abort();   // some sem avisar (simula crash; usado nos testes)
     void tick();
@@ -56,6 +61,7 @@ public:
     Reject rejectReason() const { return reject_; }
     std::string stateText() const;
     bool isHost() const { return role_ == Role::Host; }
+    bool autoMode() const { return auto_; }
     uint8_t myId() const { return myId_; }
     uint16_t localPort() const { return sock_.localPort(); }
     const Rules& rules() const { return rules_; }
@@ -126,6 +132,7 @@ private:
     PlayerState local_; bool hasLocal_ = false; uint32_t stateSeq_ = 0;
     int64_t lastStateSend_ = 0, lastRoster_ = 0, lastNonce_ = 0, lastProbe_ = 0, phaseStart_ = 0;
     int loss_ = 0;
+    bool auto_ = false; int64_t autoRetryAt_ = 0;
     std::mt19937_64 rng_;
     // host
     std::map<uint8_t, Peer> peers_; uint64_t nonceCur_ = 0, noncePrev_ = 0; bool rosterDirty_ = false;

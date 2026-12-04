@@ -78,6 +78,7 @@ void Session::closeAll() {
 // ---------------------------------------------------------------- inicio / fim
 
 bool Session::startHost(std::string* err) {
+    auto_ = false;
     closeAll(); reject_ = Reject::None;
     if (!sock_.open(cfg_.port, true, err)) return false;
     role_ = Role::Host; state_ = SState::Hosting; myId_ = 0; rules_ = cfg_.rules;
@@ -89,6 +90,7 @@ bool Session::startHost(std::string* err) {
 }
 
 bool Session::startJoin(const std::string& target, std::string* err) {
+    auto_ = false;
     closeAll(); reject_ = Reject::None;
     if (!sock_.open(0, true, err)) return false;
     role_ = Role::Client; state_ = SState::Probing;
@@ -112,7 +114,19 @@ bool Session::startJoin(const std::string& target, std::string* err) {
     return true;
 }
 
+bool Session::startAuto(std::string* err) {
+    std::string e;
+    bool ok = startHost(&e);
+    if (!ok) {
+        log("porta UDP " + std::to_string(cfg_.port) + " ocupada: entrando na sessao desta maquina (127.0.0.1)");
+        ok = startJoin("127.0.0.1", err);
+    }
+    auto_ = true;   // depois dos start*, que zeram a flag
+    return ok;
+}
+
 void Session::leave() {
+    auto_ = false;
     if (role_ == Role::Host) {
         Writer w; w.header(Pkt::Leave); w.u8(0);
         for (auto& kv : peers_) sendRaw(kv.second.addr, w);
@@ -124,19 +138,25 @@ void Session::leave() {
     closeAll(); state_ = SState::Idle;
 }
 
-void Session::abort() { closeAll(); state_ = SState::Idle; }
+void Session::abort() { auto_ = false; closeAll(); state_ = SState::Idle; }
 
 void Session::setLost(const std::string& why) {
     for (auto& kv : roster_) if (onPeerLeft) onPeerLeft(kv.first, why);
     lostWhy_ = why; log("desconectado: " + why);
     sock_.close(); roster_.clear(); state_ = SState::Lost;
+    if (auto_) autoRetryAt_ = nowMs() + tm_.autoRetryMs;
 }
 
 // ---------------------------------------------------------------- recepcao
 
 void Session::tick() {
-    if (!sock_.isOpen()) return;
     int64_t now = nowMs();
+    if (auto_ && state_ == SState::Lost && now >= autoRetryAt_) {
+        log("sessao caiu: tentando de novo (virar host ou entrar em quem for)");
+        std::string err;
+        if (!startAuto(&err)) { auto_ = true; autoRetryAt_ = now + tm_.autoRetryMs; state_ = SState::Lost; lostWhy_ = err; }
+    }
+    if (!sock_.isOpen()) return;
     uint8_t buf[2048]; Addr from;
     for (int i = 0; i < 1024; i++) {
         int n = sock_.recv(buf, sizeof buf, from);

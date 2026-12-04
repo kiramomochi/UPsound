@@ -1,6 +1,6 @@
 # Seamless Local (ersc-local)
 
-Base de um co-op local (LAN/VPN) para Elden Ring, inspirada nas regras do mod Seamless Co-op
+Base de um co-op local (mesmo PC com Nucleus Co-op, ou LAN/VPN) para Elden Ring, inspirada nas regras do mod Seamless Co-op
 (ver `../PLANO_SEAMLESS_LOCAL.md`). **Estado: fases 1 e 2 do plano.** Os outros jogadores ainda
 **não aparecem no mundo** (fase 3, exige engenharia reversa do `eldenring.exe`).
 
@@ -8,7 +8,8 @@ Base de um co-op local (LAN/VPN) para Elden Ring, inspirada nas regras do mod Se
 
 | Parte | Arquivo | Estado |
 |---|---|---|
-| Rede UDP host/cliente, senha (prova SHA-256 com desafio), versão, 2–6 jogadores | `src/core/session.*` | testada (49 testes) |
+| Rede UDP host/cliente, senha (prova SHA-256 com desafio), versão, 2–6 jogadores | `src/core/session.*` | testada (56 testes) |
+| **Modo automático p/ mesmo PC** (Nucleus Co-op): 1ª instância vira host, as outras entram; host cai → outra assume | `Session::startAuto` | testado, inclusive com 2 processos reais |
 | Eventos confiáveis e em ordem (base para sincronizar flags) | `session.*` | testada com 30% de perda |
 | Regras da sessão (invasores, escala…) replicadas do host | `protocol.h` | transporte testado; sem efeito no jogo |
 | Varredura de assinaturas por versão, sem endereço fixo | `src/dll/sigscan.h` | lógica testada; **nunca rodou no jogo real** |
@@ -23,10 +24,10 @@ thread própria. Recusa-se a carregar se detectar Easy Anti-Cheat.
 
 ```
 sudo apt install g++ g++-mingw-w64-x86-64-posix zip
-./build.sh          # roda os testes, compila a DLL e gera release/SeamlessLocal-0.1.0-teste.zip
+./build.sh          # roda os testes, compila a DLL e gera release/SeamlessLocal-0.2.0-teste.zip
 ```
-`./build/nettool selftest` roda só os testes. No Windows, `erlocal-nettool.exe host|join` testa a
-rede entre dois PCs sem abrir o jogo.
+`./build/nettool selftest` roda só os testes. No Windows, `erlocal-nettool.exe auto` (duas janelas, mesmo PC)
+ou `host|join` (dois PCs) testa a rede sem abrir o jogo.
 
 ## Segurança do protocolo (limites conhecidos)
 - A senha **não** trafega: o cliente envia `SHA256(senha|desafio|versões)` com um desafio do host que

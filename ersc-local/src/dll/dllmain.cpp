@@ -18,7 +18,7 @@
 
 using namespace erl;
 
-static const char* kModVersion = "0.1.0";
+static const char* kModVersion = "0.2.0";
 
 static HMODULE g_self = nullptr;
 static std::atomic<bool> g_stop{false};
@@ -34,6 +34,7 @@ static void modLog(const std::string& m) {
     if (g_console) fputs(line.c_str(), stdout);
 }
 
+static std::string toStr(unsigned long v) { return std::to_string(v); }
 static std::string lowerStr(std::string s) { for (auto& c : s) c = char(tolower((unsigned char)c)); return s; }
 
 static std::string exePath() { char b[MAX_PATH] = {0}; GetModuleFileNameA(nullptr, b, MAX_PATH); return b; }
@@ -79,7 +80,7 @@ static void runSigScan(const Ini& sigs, const std::string& fileVer, const ModInf
     std::vector<std::string> errs;
     auto specs = loadSigSpecs(sigs, fileVer, &errs);
     for (auto& e : errs) modLog("[assinaturas] ERRO no signatures.ini: " + e);
-    std::string reportPath = g_dir + "erlocal_sigreport.txt";
+    std::string reportPath = g_dir + "erlocal_sigreport-" + std::to_string(GetCurrentProcessId()) + ".txt";
     FILE* rep = fopen(reportPath.c_str(), "w");
     if (rep) fprintf(rep, "jogo %s (build 0x%08X, imagem %zu bytes)\n", fileVer.c_str(), m.stamp, m.size);
     if (specs.empty()) {
@@ -128,6 +129,8 @@ static SessionConfig buildConfig(const Ini& ini, const std::string& gameVersion)
     SessionConfig c;
     c.password = ini.get("PASSWORD", "cooppassword", "");
     c.playerName = ini.get("PLAYER", "name", "Tarnished");
+    // duas instancias com a mesma config (Nucleus Co-op) teriam o mesmo nome: acrescenta o final do PID
+    if (c.playerName == "Tarnished") c.playerName += "-" + toStr(GetCurrentProcessId() % 1000);
     c.gameVersion = gameVersion; c.modVersion = kModVersion;
     c.port = uint16_t(ini.getInt("NETWORK", "port", kDefaultPort));
     c.maxPlayers = ini.getInt("NETWORK", "max_players", kMaxPlayers);
@@ -156,7 +159,7 @@ static bool chord(int vk) { return (GetAsyncKeyState(VK_CONTROL) & 0x8000) && (G
 static DWORD WINAPI mainThread(LPVOID) {
     char p[MAX_PATH] = {0}; GetModuleFileNameA(g_self, p, MAX_PATH);
     g_dir = p; g_dir = g_dir.substr(0, g_dir.find_last_of("\\/") + 1);
-    g_log = fopen((g_dir + "erlocal.log").c_str(), "w");
+    g_log = fopen((g_dir + "erlocal-" + std::to_string(GetCurrentProcessId()) + ".log").c_str(), "w");
 
     Ini ini; bool haveIni = ini.loadFile(g_dir + "erlocal.ini");
     g_console = ini.getBool("DEBUG", "console", false);
@@ -203,15 +206,29 @@ static DWORD WINAPI mainThread(LPVOID) {
     sess.onPeerLeft = [&](uint8_t id, const std::string& why) { modLog("[rede] - jogador #" + std::to_string(id) + " (" + why + ")"); bridge->removeRemote(id); };
 
     std::string joinAddr = ini.get("NETWORK", "join_address", "");
+    auto showIps = [&] {
+        modLog("[rede] diga aos amigos (se for em outro PC) um destes IPs (UDP " + std::to_string(cfg.port) + "):");
+        for (auto& a : localAddresses()) modLog("[rede]   " + a);
+    };
     auto doHost = [&] {
         std::string err;
         if (!sess.startHost(&err)) { modLog("[rede] ERRO ao hospedar: " + err); return; }
-        modLog("[rede] diga aos amigos um destes IPs (UDP " + std::to_string(cfg.port) + "):");
-        for (auto& a : localAddresses()) modLog("[rede]   " + a);
+        showIps();
     };
     auto doJoin = [&] { std::string err; if (!sess.startJoin(joinAddr, &err)) modLog("[rede] ERRO ao entrar: " + err); };
-    if (ini.getBool("NETWORK", "auto_host", false)) doHost();
-    else if (ini.getBool("NETWORK", "auto_join", false)) doJoin();
+    auto doAuto = [&] {
+        std::string err;
+        if (!sess.startAuto(&err)) { modLog("[rede] ERRO no modo automatico: " + err); return; }
+        if (sess.isHost()) modLog("[rede] modo automatico: esta instancia e o HOST (as outras neste PC entram sozinhas)");
+        else modLog("[rede] modo automatico: ja existe um host neste PC, entrando nele");
+    };
+    // mode: auto (padrao; mesmo PC / Nucleus Co-op) | host | join | off (so atalhos)
+    std::string mode = lowerStr(ini.get("NETWORK", "mode", "auto"));
+    modLog("modo de rede: " + mode);
+    if (mode == "auto") { if (joinAddr.empty()) doAuto(); else doJoin(); }
+    else if (mode == "host") doHost();
+    else if (mode == "join") doJoin();
+    else if (mode != "off") modLog("AVISO: mode=\"" + mode + "\" desconhecido (use auto, host, join ou off)");
     modLog("atalhos (janela do jogo em foco): Ctrl+Alt+H hospedar | Ctrl+Alt+J entrar | Ctrl+Alt+L sair | Ctrl+Alt+S status");
 
     bool prevH = false, prevJ = false, prevL = false, prevS = false;

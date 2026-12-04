@@ -2,6 +2,7 @@
 //   nettool selftest
 //   nettool host [--port N] [--password P] [--name N] [--game-version V] [--mod-version V] [--max N]
 //   nettool join [IP[:porta]] [mesmas opcoes]     (sem IP = procura por broadcast na LAN)
+//   nettool auto [mesmas opcoes]   mesmo PC: o 1o que abrir vira host, os outros entram nele sozinhos
 #include <algorithm>
 #include <atomic>
 #include <chrono>
@@ -27,8 +28,9 @@ static void sleepMs(int n) { std::this_thread::sleep_for(std::chrono::millisecon
 static std::atomic<bool> g_stop{false};
 static void onSig(int) { g_stop = true; }
 
-static int runInteractive(bool host, int argc, char** argv) {
-    SessionConfig c; c.gameVersion = "nettool"; c.password = "senha"; c.playerName = host ? "Host" : "Cliente";
+static int runInteractive(const std::string& mode, int argc, char** argv) {
+    bool host = mode == "host"; bool autoMode = mode == "auto";
+    SessionConfig c; c.gameVersion = "nettool"; c.password = "senha"; c.playerName = host ? "Host" : (autoMode ? "P" : "Cliente");
     std::string target; int maxp = kMaxPlayers;
     for (int i = 2; i < argc; i++) {
         std::string a = argv[i];
@@ -51,6 +53,9 @@ static int runInteractive(bool host, int argc, char** argv) {
         if (!s.startHost(&err)) { fprintf(stderr, "erro: %s\n", err.c_str()); return 1; }
         printf("Diga aos amigos um destes IPs (porta UDP %u, senha \"%s\"):\n", c.port, c.password.c_str());
         for (auto& a : localAddresses()) printf("  %s\n", a.c_str());
+    } else if (autoMode) {
+        if (!s.startAuto(&err)) { fprintf(stderr, "erro: %s\n", err.c_str()); return 1; }
+        printf("modo automatico (mesmo PC): %s\n", s.state() == SState::Hosting ? "ESTA instancia virou o host" : "entrando no host que ja existe nesta maquina");
     } else if (!s.startJoin(target, &err)) { fprintf(stderr, "erro: %s\n", err.c_str()); return 1; }
     std::signal(SIGINT, onSig);
     int64_t lastPrint = 0, lastBridge = 0;
@@ -68,7 +73,7 @@ static int runInteractive(bool host, int argc, char** argv) {
             for (auto& p : s.peers()) printf(" | #%u %s rtt=%ums", p.id, p.name.c_str(), p.rttMs);
             printf("\n"); fflush(stdout);
         }
-        if (s.state() == SState::Rejected || s.state() == SState::Lost) { printf("[status] %s\n", s.stateText().c_str()); return 1; }
+        if (s.state() == SState::Rejected || (s.state() == SState::Lost && !s.autoMode())) { printf("[status] %s\n", s.stateText().c_str()); return 1; }
         sleepMs(2);
     }
     s.leave();
@@ -373,6 +378,46 @@ static void testRobustness() {
     a.leave(); e.leave(); cl.leave(); host.leave();
 }
 
+
+static void testAuto() {
+    printf("[modo automatico - mesmo PC, mesma configuracao (Nucleus Co-op)]\n");
+    uint16_t P = 39070;
+    Timing t = fast(); t.autoRetryMs = 200;
+    // 3 instancias com a MESMA config (mesma porta e senha), sem ninguem escolher papel
+    Session a(cfgFor(P, "P1"), t), b(cfgFor(P, "P2"), t), c(cfgFor(P, "P3"), t);
+    check(a.startAuto() && a.state() == SState::Hosting, "1a instancia vira host");
+    check(b.startAuto() && c.startAuto(), "2a e 3a instancias iniciam sem erro (porta ocupada -> entram)");
+    bool ok = pump({&a, &b, &c}, 4000, [&] { return b.state() == SState::Connected && c.state() == SState::Connected && a.playerCount() == 3; });
+    check(ok, "as outras duas entram sozinhas na mesma sessao (3 jogadores)");
+
+    // o host fecha: uma das outras assume como host e a outra entra nela
+    a.abort();
+    ok = pump({&b, &c}, 8000, [&] {
+        bool bh = b.state() == SState::Hosting, ch = c.state() == SState::Hosting;
+        return (bh && c.state() == SState::Connected && b.playerCount() == 2) || (ch && b.state() == SState::Connected && c.playerCount() == 2);
+    });
+    check(ok, "host fechou: uma instancia vira o novo host e a outra reconecta nela");
+    int hosts = (b.state() == SState::Hosting) + (c.state() == SState::Hosting);
+    check(hosts == 1, "nunca dois hosts ao mesmo tempo");
+
+    // erro de configuracao nao fica em loop: senha diferente -> recusado e para
+    uint16_t P2 = 39071;
+    Session h(cfgFor(P2, "H"), t), w(cfgFor(P2, "W", "outra-senha"), t);
+    h.startAuto(); w.startAuto();
+    pump({&h, &w}, 3000, [&] { return w.state() == SState::Rejected; });
+    run({&h, &w}, 800);
+    check(w.state() == SState::Rejected && w.rejectReason() == Reject::BadPassword, "senha diferente em modo auto: recusado, sem ficar tentando para sempre");
+
+    // leave() manual desliga a retentativa
+    uint16_t P3 = 39072;
+    Session h3(cfgFor(P3, "H3"), t), j3(cfgFor(P3, "J3"), t);
+    h3.startAuto(); j3.startAuto();
+    pump({&h3, &j3}, 3000, [&] { return j3.state() == SState::Connected; });
+    j3.leave(); run({&h3, &j3}, 600);
+    check(j3.state() == SState::Idle, "leave() em modo auto nao reconecta sozinho");
+    b.leave(); c.leave(); h.leave(); h3.leave();
+}
+
 static void testBroadcast() {
     printf("[descoberta na LAN]\n");
     uint16_t P = 39060;
@@ -386,7 +431,7 @@ static void testBroadcast() {
 
 static int runSelfTest() {
     testUnits(); testSigscan(); testJoinAndReject(); testFull(); testState();
-    testLoss(); testDisconnects(); testRobustness(); testBroadcast();
+    testLoss(); testDisconnects(); testAuto(); testRobustness(); testBroadcast();
     printf("\nresultado: %d ok, %d falharam, %d puladas\n", g_pass, g_fail, g_skip);
     return g_fail ? 1 : 0;
 }
@@ -395,9 +440,9 @@ int main(int argc, char** argv) {
     netStartup();
     std::string mode = argc > 1 ? argv[1] : "";
     if (mode == "selftest") return runSelfTest();
-    if (mode == "host") return runInteractive(true, argc, argv);
-    if (mode == "join") return runInteractive(false, argc, argv);
+    if (mode == "host" || mode == "join" || mode == "auto") return runInteractive(mode, argc, argv);
     printf("uso:\n  nettool selftest\n  nettool host [--port N] [--password P] [--name N] [--game-version V] [--mod-version V] [--max N]\n"
-           "  nettool join [IP[:porta]] [mesmas opcoes]   (sem IP = procura por broadcast)\n");
+           "  nettool join [IP[:porta]] [mesmas opcoes]   (sem IP = procura por broadcast)\n"
+           "  nettool auto [mesmas opcoes]   (mesmo PC: o 1o vira host, os outros entram sozinhos)\n");
     return 2;
 }

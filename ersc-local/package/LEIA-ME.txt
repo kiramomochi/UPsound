@@ -1,75 +1,78 @@
-SEAMLESS LOCAL 0.1.0 - PACOTE DE TESTE
-======================================
+SEAMLESS LOCAL 0.2.0 - PACOTE DE TESTE (mesmo PC / Nucleus Co-op)
+=================================================================
 
 O QUE E ESTA VERSAO (leia, e importante)
 ----------------------------------------
 Esta e a BASE do mod, nao o co-op completo. Ja funciona e foi testado em laboratorio:
-  - sessao multiplayer em rede local/VPN (host + ate 5 convidados), com senha,
-  - checagem de versao do jogo e do mod (todos precisam ter a mesma),
+  - MODO AUTOMATICO PARA O MESMO PC: varias instancias do jogo com a MESMA configuracao se
+    ligam sozinhas (a 1a vira host, as outras entram nela; se o host fechar, outra assume),
+  - sessao por rede (LAN/VPN) com senha e checagem de versao do jogo e do mod,
   - deteccao automatica da versao do eldenring.exe e busca de assinaturas (somente leitura),
-  - jogador falso que anda em circulo para provar a rede com o jogo aberto.
+  - jogador falso que anda em circulo para provar a conexao com o jogo aberto.
 
-AINDA NAO FAZ: os outros jogadores NAO aparecem no mundo do jogo, nao ha sincronia de chefes,
-flags nem itens. Isso depende de engenharia reversa do eldenring.exe (descobrir as assinaturas
-reais), que ainda nao foi feita. Esta versao NAO instala nenhum hook no jogo: so le memoria.
-Por isso nao deve alterar nem quebrar o seu save.
+AINDA NAO FAZ: as duas telas ficam CONECTADAS, mas um jogador NAO aparece no mundo do outro,
+e nao ha sincronia de chefes, flags nem itens. Isso depende de engenharia reversa do
+eldenring.exe (achar as assinaturas reais), que ainda nao foi feita. Esta versao NAO instala
+nenhum hook no jogo: so le memoria. Por isso nao deve alterar nem quebrar o seu save.
 
 A DLL foi compilada, mas NAO foi executada com o Elden Ring de verdade (o ambiente onde foi
-construida nao roda Windows). O teste 2 abaixo e a primeira execucao real - se algo falhar,
-me mande o erlocal.log.
+construida nao roda Windows). E tambem NAO foi testada dentro do Nucleus Co-op. Os testes
+abaixo sao a primeira execucao real: se algo falhar, me mande os logs.
 
 REGRAS DE SEGURANCA
 -------------------
-  * Use SEMPRE offline e SEM Easy Anti-Cheat (iniciando pelo Mod Engine 2).
-    Se a DLL detectar o EAC no processo, ela se recusa a carregar.
+  * Use SEMPRE offline e SEM Easy Anti-Cheat. Se a DLL detectar o EAC no processo, ela se
+    recusa a carregar.
   * NUNCA conecte ao online oficial com mods. Risco de ban.
-  * Cada jogador deve ter a propria copia do jogo.
-  * Nao use junto com o Seamless Co-op original (sao mods concorrentes).
+  * Nao use junto com o Seamless Co-op original (sao mods concorrentes: use um OU outro).
   * Faca backup do save (ER0000.sl2) antes de qualquer teste.
 
-TESTE 1 - SO A REDE (sem abrir o jogo) - faca este primeiro
-------------------------------------------------------------
-Precisa de 2 PCs na mesma rede (ou VPN tipo Radmin/Hamachi/ZeroTier).
-  PC do host:      ferramentas\erlocal-nettool.exe host --password teste
-                   Ele mostra os IPs da maquina. Se o Windows perguntar do firewall, permita.
-  PC do convidado: ferramentas\erlocal-nettool.exe join IP_DO_HOST --password teste
-                   (sem IP ele tenta achar o host por broadcast na LAN)
-Esperado: nos dois aparece "conectado" e linhas [ponte] com a posicao do outro jogador.
-Se falhar: firewall (entrada UDP 38380), senha diferente, ou VPN bloqueando UDP.
-Teste tambem: senha errada (deve dizer "senha incorreta") e --game-version diferente.
-Ctrl+C encerra.
+TESTE A - O MODO AUTOMATICO, SEM O JOGO (2 minutos) - faca este primeiro
+-------------------------------------------------------------------------
+Abra DUAS janelas do Prompt de Comando na pasta "ferramentas" e rode, em cada uma:
+      erlocal-nettool.exe auto
+A primeira diz "ESTA instancia virou o host"; a segunda diz "entrando no host que ja existe"
+e as duas passam a mostrar linhas [ponte] com a posicao (simulada) do outro. Feche a primeira
+com Ctrl+C: a segunda deve assumir como host sozinha. Isso e exatamente o que as duas
+instancias do jogo vao fazer.
 
-TESTE 2 - DENTRO DO JOGO (rede + deteccao de versao)
------------------------------------------------------
+TESTE B - DENTRO DO JOGO (rede + deteccao de versao), com o Nucleus Co-op
+--------------------------------------------------------------------------
 1. Baixe o Mod Engine 2 (o mesmo usado na documentacao do Seamless Co-op) e extraia numa
    pasta ME2 dentro da pasta Game do Elden Ring.
 2. Copie o conteudo de "ME2-copiar" para dentro da pasta ME2 (a pasta SeamlessLocal e o
    config_eldenring.toml; sobrescreva o toml).
-3. Abra ME2\SeamlessLocal\erlocal.ini e defina:
-     cooppassword  = (a mesma em todos)
-     name          = seu nome
-     simulate_player = 1     (para ver a rede funcionando dentro do jogo)
-     console       = 1       (abre uma janela com o log)
-   No host:        auto_host = 1
-   No convidado:   auto_join = 1 e join_address = IP do host
-4. Inicie o jogo por ME2\launchmod_eldenring.bat (sem EAC). Use um personagem de teste.
-5. Olhe a janela de log (ou ME2\SeamlessLocal\erlocal.log). Esperado, em ordem:
-     "Seamless Local 0.1.0 carregado"
-     "jogo: 1.xx.x.x/XXXXXXXX"           <- versao do seu eldenring.exe
+3. Abra ME2\SeamlessLocal\erlocal.ini. O padrao ja serve (mode = auto). Para o teste, mude:
+     simulate_player = 1     (mostra nos logs a posicao do outro, sem mexer no jogo)
+     console         = 1     (opcional: abre uma janela com o log)
+   As duas instancias usam o MESMO arquivo; nao precisa de um por jogador.
+4. Inicie as duas instancias pelo Nucleus Co-op. O mod precisa ser carregado em CADA instancia
+   (via ME2, como no passo 2). Eu nao consegui verificar como o handler do Nucleus para Elden
+   Ring inicia o jogo (se pelo launchmod_eldenring.bat do ME2 ou direto pelo .exe). Se a DLL
+   nao carregar (nao aparecer erlocal-<numero>.log na pasta SeamlessLocal), me diga o que o
+   handler faz (o arquivo .js dele) que eu adapto.
+5. Em cada instancia surge um arquivo ME2\SeamlessLocal\erlocal-<PID>.log. Esperado:
+     "Seamless Local 0.2.0 carregado"
+     "jogo: 1.xx.x.x/XXXXXXXX"            <- a versao do seu eldenring.exe
      "[assinaturas] nenhuma assinatura..." (normal nesta versao)
-     "ponte com o jogo: simulada"
-     host: "sessao aberta..."  /  convidado: "conectado como jogador 1"
-     linhas "[ponte] jogador 0 (...) em (x, y, z)" nos dois lados
+     "modo de rede: auto"
+     1a instancia: "modo automatico: esta instancia e o HOST"
+     2a instancia: "modo automatico: ja existe um host neste PC, entrando nele"
+                   "conectado como jogador 1"
+     linhas "[ponte] jogador N (...) em (x, y, z)" nos dois logs
    Atalhos com a janela do jogo em foco: Ctrl+Alt+H hospedar, J entrar, L sair, S status.
+
+OUTRO PC (opcional): em erlocal.ini do convidado ponha join_address = IP do host e libere a
+porta UDP 38380 no firewall do host. `erlocal-nettool.exe host` / `join IP` testam isso sem o jogo.
 
 O QUE ME MANDAR DEPOIS DOS TESTES
 ---------------------------------
-  - erlocal.log e erlocal_sigreport.txt (pasta ME2\SeamlessLocal) de cada PC
-  - a versao do jogo (aparece no log) e se o Windows/antivirus reclamou de algo
-  - se o jogo abriu normal, se travou, e se o Teste 1 funcionou entre os PCs
+  - Todos os erlocal-<PID>.log e erlocal_sigreport-<PID>.txt (pasta ME2\SeamlessLocal)
+  - a versao do jogo (aparece no log), se o Windows/antivirus reclamou de algo
+  - se o jogo abriu normal ou travou, e como o Nucleus abriu o jogo (via ME2 ou direto)
 
-PROXIMOS PASSOS (para ter o co-op de verdade)
----------------------------------------------
-Descobrir, com o jogo, as assinaturas do jogador local e das entidades de outros jogadores
-(signatures.ini) e implementar a "ponte" que le a posicao/animacao local e desenha os remotos.
-Veja README.md no repositorio.
+PROXIMOS PASSOS (para as telas aparecerem uma na outra)
+-------------------------------------------------------
+Descobrir, com o jogo aberto, as assinaturas do jogador local e das entidades de outros
+jogadores (signatures.ini) e implementar a "ponte" que le a posicao/animacao local e desenha
+os remotos. Veja README.md no repositorio.

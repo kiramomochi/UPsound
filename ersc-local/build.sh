@@ -3,7 +3,7 @@
 # Requer: g++, x86_64-w64-mingw32-g++ (apt: g++-mingw-w64-x86-64-posix), zip.
 set -euo pipefail
 cd "$(dirname "$0")"
-VER=0.1.0
+VER=0.2.0
 B=build; rm -rf "$B"; mkdir -p "$B" release
 WARN="-Wall -Wextra"
 
