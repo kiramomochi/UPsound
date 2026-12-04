@@ -1,0 +1,15 @@
+# Mod Engine 2 - config_eldenring.toml para o Seamless Local.
+# Substitua o arquivo de mesmo nome dentro da pasta ME2.
+[modengine]
+debug = false
+external_dlls = [ "SeamlessLocal/erlocal.dll" ]
+
+[extension.mod_loader]
+enabled = true
+loose_params = false
+mods = [
+    { enabled = true, name = "default", path = "mod" }
+]
+
+[extension.scylla_hide]
+enabled = false
