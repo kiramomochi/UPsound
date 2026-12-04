@@ -19,6 +19,14 @@ A DLL foi compilada, mas NAO foi executada com o Elden Ring de verdade (o ambien
 construida nao roda Windows). E tambem NAO foi testada dentro do Nucleus Co-op. Os testes
 abaixo sao a primeira execucao real: se algo falhar, me mande os logs.
 
+SOBRE A STEAM
+-------------
+A conexao entre as instancias NAO usa a Steam: e UDP direto (127.0.0.1 no mesmo PC), sem
+steam_api, sem lobby, sem Steam IDs. O codigo nao tem nenhuma chamada a Steam e a DLL so
+depende de DLLs do Windows. Os testes foram rodados numa maquina sem Steam instalada.
+O que este mod NAO faz: iniciar o jogo sem a Steam. O proprio Elden Ring e quem exige o
+cliente Steam; o mod nao troca nem burla essa verificacao (e nao vai).
+
 REGRAS DE SEGURANCA
 -------------------
   * Use SEMPRE offline e SEM Easy Anti-Cheat. Se a DLL detectar o EAC no processo, ela se
